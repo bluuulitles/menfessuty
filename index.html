@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kirim Confess</title>
+<style>
+:root{--bg:#fff5f9;--card:#fff;--tx:#2a1a24;--mut:#8a6f7d;--ac:#ff5f9e;--bd:#f3d3e2}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1218;--card:#2a1d25;--tx:#f7e8f0;--mut:#b99aab;--bd:#4a3340}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 2px}
+p.s{color:var(--mut);margin:0 0 14px;font-size:14px}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+label:first-child{margin-top:0}
+input,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:16px}
+textarea{min-height:120px;resize:vertical}
+.cols{display:flex;gap:8px;flex-wrap:wrap}
+.cols button{width:34px;height:34px;border-radius:50%;border:3px solid transparent}
+.cols button.on{border-color:var(--tx)}
+.go{width:100%;margin-top:14px;padding:12px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-size:16px;font-weight:600}
+.go:disabled{opacity:.5}
+canvas{width:100%;height:auto;border-radius:12px;display:block}
+#note{font-size:14px;padding:6px 0;min-height:24px}
+.ok{color:#2fbf8a}.err{color:#e5484d}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>💌 Kirim Confess</h1>
+  <p class="s">Tulis perasaanmu. Pesan akan masuk ke admin.</p>
+  <div class="box">
+    <label>Untuk siapa</label><input id="to" maxlength="40" placeholder="Nama penerima">
+    <label>Dari (kosongkan jika anonim)</label><input id="from" maxlength="40" placeholder="Anonim">
+    <label>Isi confess</label><textarea id="txt" maxlength="500" placeholder="Tulis di sini…"></textarea>
+    <label>Warna kartu</label><div class="cols" id="cols"></div>
+    <div id="note"></div>
+    <button class="go" id="send">Kirim</button>
+  </div>
+  <div class="box"><label>Pratinjau kartu</label><canvas id="pv" width="1080" height="1080"></canvas></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+<script>
+// ====== ISI DENGAN DATA SUPABASE KAMU ======
+const SUPABASE_URL='https://gzzhlssvfesgfrkmybmr.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_W3-pnQGsdVF8MHoDv_yD9w_wO7P_ueH';
+// ===========================================
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=s=>document.querySelector(s);
+const COLORS={pink:['#ffb3d1','#ff5f9e'],biru:['#a5dcff','#4a7bff'],ungu:['#d6bcff','#7a4dff'],hijau:['#a8f3d0','#2fbf8a'],oranye:['#ffd9a0','#ff8a3d']};
+let color='pink';
+
+function wrap(ctx,text,max){
+  const lines=[];
+  text.split('\n').forEach(par=>{
+    let line='';
+    par.split(' ').forEach(w=>{
+      const t=line?line+' '+w:w;
+      if(ctx.measureText(t).width>max&&line){lines.push(line);line=w}else line=t;
+    });
+    lines.push(line);
+  });
+  return lines;
+}
+function draw(cv,c){
+  const x=cv.getContext('2d'),W=1080,[a,b]=COLORS[c.color]||COLORS.pink;
+  const g=x.createLinearGradient(0,0,W,W);g.addColorStop(0,a);g.addColorStop(1,b);
+  x.fillStyle=g;x.fillRect(0,0,W,W);
+  x.fillStyle='rgba(255,255,255,.93)';
+  x.beginPath();x.roundRect(80,80,920,920,48);x.fill();
+  x.fillStyle='#2a1a24';x.textBaseline='top';
+  x.font='bold 44px system-ui,sans-serif';
+  x.fillText('Untuk: '+(c.to||'…'),140,140);
+  let size=40;
+  while(size>24){x.font=size+'px system-ui,sans-serif';if(wrap(x,c.msg||'',800).length*size*1.4<600)break;size-=2}
+  wrap(x,c.msg||'',800).forEach((l,i)=>x.fillText(l,140,240+i*size*1.4));
+  x.fillStyle='#6b4a5c';x.font='36px system-ui,sans-serif';
+  x.fillText('— '+(c.from||'Anonim'),140,880);
+  x.font='28px system-ui,sans-serif';
+  x.fillText(new Date(c.ts||Date.now()).toLocaleString('id-ID'),140,930);
+}
+function preview(){draw($('#pv'),{to:$('#to').value,from:$('#from').value,msg:$('#txt').value,color})}
+Object.keys(COLORS).forEach(k=>{
+  const b=document.createElement('button');b.style.background=COLORS[k][1];
+  if(k===color)b.className='on';
+  b.onclick=()=>{color=k;document.querySelectorAll('#cols button').forEach(e=>e.classList.remove('on'));b.classList.add('on');preview()};
+  $('#cols').appendChild(b);
+});
+['to','from','txt'].forEach(i=>$('#'+i).addEventListener('input',preview));
+preview();
+
+function note(t,ok){const n=$('#note');n.textContent=t;n.className=ok?'ok':'err'}
+
+$('#send').onclick=async()=>{
+  const to=$('#to').value.trim(),msg=$('#txt').value.trim();
+  if(!to||!msg){note('Isi nama penerima dan pesan dulu.');return}
+  let last=0;try{last=+localStorage.getItem('cf_last')||0}catch(e){}
+  if(Date.now()-last<30000){note('Tunggu sebentar sebelum kirim lagi.');return}
+  $('#send').disabled=true;
+  const {error}=await sb.from('confess').insert({to_name:to,from_name:$('#from').value.trim()||'Anonim',message:msg,color});
+  $('#send').disabled=false;
+  if(error){note('Gagal mengirim. Coba lagi.');return}
+  try{localStorage.setItem('cf_last',Date.now())}catch(e){}
+  $('#to').value='';$('#from').value='';$('#txt').value='';preview();
+  note('Terkirim ke admin ✓',true);
+};
+</script>
+</body>
+</html>
