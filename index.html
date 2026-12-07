@@ -167,6 +167,36 @@ async function insertConfess(row){
     return {status:0,code:'',message:e.name==='AbortError'?'timeout':'Failed to fetch'};
   }finally{clearTimeout(timer)}
 }
+// ====== PILIH DESAIN: tidak boleh sama dengan confess sebelumnya ======
+// Jalur utama: fungsi submit_confess di Supabase (melihat confess terakhir milik SEMUA user, aman dari kirim bersamaan).
+// Cadangan (kalau fungsi belum dibuat): acak di browser tapi tidak sama dengan desain terakhir di perangkat ini.
+let rpcOff=false;
+function pickLocal(keys){
+  let last='';try{last=localStorage.getItem('last_design')||''}catch(e){}
+  const c=keys.filter(k=>k!==last),pool=c.length?c:keys,d=pool[Math.random()*pool.length|0];
+  try{localStorage.setItem('last_design',d)}catch(e){}
+  return d;
+}
+async function submitRpc(row,keys){
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),20000);
+  try{
+    const res=await fetch(SUPABASE_URL+'/rest/v1/rpc/submit_confess',{
+      method:'POST',signal:ctl.signal,
+      headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({p_to:row.to_name,p_from:row.from_name,p_msg:row.message,p_images:row.images||null,p_opts:keys})
+    });
+    if(res.ok){
+      let d=null;try{d=await res.json()}catch(e){}
+      if(keys.includes(d)){try{localStorage.setItem('last_design',d)}catch(e){}}
+      return {design:keys.includes(d)?d:null};
+    }
+    let body={};try{body=await res.json()}catch(e){}
+    if(res.status===404||body.code==='PGRST202'||body.code==='42883'||body.code==='42703')return {off:true}; // fungsi/kolom belum siap -> jalur cadangan
+    return {error:{status:res.status,code:body.code||'',message:body.message||('HTTP '+res.status)}};
+  }catch(e){
+    return {error:{status:0,code:'',message:e.name==='AbortError'?'timeout':'Failed to fetch'}};
+  }finally{clearTimeout(timer)}
+}
 const $=s=>document.querySelector(s);
 function note(t,ok){const n=$('#note');n.textContent=t;n.className=ok?'ok':'err'}
 
@@ -300,7 +330,9 @@ const FONT_P=Promise.race([
   Promise.all(document.fonts?["400","600"].map(w=>document.fonts.load(w+" 40px 'Open Sans'")):[]).catch(()=>{}),
   new Promise(r=>setTimeout(r,2000))
 ]);
-const READY=FONT_P;
+const LOGO=new Image();const LOGO_P=new Promise(r=>{LOGO.onload=LOGO.onerror=()=>r()});
+LOGO.src='data:image/webp;base64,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';
+const READY=Promise.all([FONT_P,LOGO_P]);
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 // ====== DESAIN: JENDELA WINDOWS 7 (potret 4:5, 1080x1350) ======
@@ -402,7 +434,8 @@ const _mx=document.createElement('canvas').getContext('2d');
 // ====== DAFTAR DESAIN (dipilih acak per confess, stabil berdasarkan ID) ======
 const DES={
   w7:{name:'Windows 7',cw:CW,ch:CH,pad:44,row:ROW,tph:TPH,tpv:TPV,stat:STAT,font:FONT,draw:(...a)=>drawW7(...a)},
-  ios:{name:'iOS Foto',cw:960,ch:880,pad:56,row:72,tph:0,tpv:0,stat:64,font:FONT_I,draw:(...a)=>drawIOS(...a)}
+  ios:{name:'iOS Foto',cw:960,ch:880,pad:56,row:72,tph:0,tpv:0,stat:64,font:FONT_I,draw:(...a)=>drawIOS(...a)},
+  glass:{name:'Liquid Glass',cw:928,ch:762,pad:40,row:0,tph:0,tpv:0,stat:16,font:FONT_I,draw:(...a)=>drawGlass(...a)}
 };
 function designOf(c){
   if(c._d&&DES[c._d])return c._d;
@@ -568,6 +601,120 @@ function drawIOS(cv,c,pi,L){
   }
   x.restore();
 }
+// ====== DESAIN 3: LIQUID GLASS (kartu kaca ala pemutar musik iOS) ======
+const GL={GX:56,GY:90,GW:968,GH:1190,P:60};
+let _gb=null;
+function gbg(){ // wallpaper biru bergelombang
+  if(_gb)return _gb;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  x.fillStyle=lg(x,0,0,W,H,[[0,'#c4dcfb'],[.34,'#5f9cf0'],[.7,'#2a5fe0'],[1,'#163cb4']]);x.fillRect(0,0,W,H);
+  let g=x.createRadialGradient(-70,430,0,-70,430,600);
+  g.addColorStop(0,'rgba(255,238,196,.95)');g.addColorStop(.5,'rgba(255,224,168,.38)');g.addColorStop(1,'rgba(255,224,168,0)');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  g=x.createRadialGradient(930,210,0,930,210,560);
+  g.addColorStop(0,'rgba(170,220,255,.65)');g.addColorStop(1,'rgba(170,220,255,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const rib=(y,amp,th,ph,c0,c1,a)=>{ // pita sutra
+    const N=140,X=t=>-80+t*(W+160);
+    const top=t=>y+Math.sin(t*5.6+ph)*amp+Math.sin(t*12.9+ph*1.7)*amp*.22;
+    const bot=t=>top(t)+th*(.55+.45*Math.sin(t*6.283+ph*.8));
+    x.beginPath();
+    for(let i=0;i<=N;i++){const t=i/N;i?x.lineTo(X(t),top(t)):x.moveTo(X(t),top(t))}
+    for(let i=N;i>=0;i--){const t=i/N;x.lineTo(X(t),bot(t))}
+    x.closePath();x.globalAlpha=a;x.fillStyle=lg(x,0,y-amp,W,y+amp+th,[[0,c0],[1,c1]]);x.fill();x.globalAlpha=1;
+    x.beginPath();for(let i=0;i<=N;i++){const t=i/N;i?x.lineTo(X(t),top(t)):x.moveTo(X(t),top(t))}
+    x.strokeStyle='rgba(255,255,255,.32)';x.lineWidth=3;x.stroke();
+  };
+  rib(250,110,300,.6,'#0b3fd6','#55adff',.85);
+  rib(560,150,330,2.1,'#1b55e8','#9bd6ff',.7);
+  rib(880,130,360,4.0,'#0a34c0','#3d86f5',.82);
+  rib(1160,100,300,1.2,'#2f6ff0','#bfe0ff',.65);
+  return _gb=cv;
+}
+function gIcons(x,k,cx,cy,s,a){ // k: prev | next | pause | replay | share
+  x.save();x.globalAlpha=a;x.fillStyle='#fff';x.strokeStyle='#fff';x.lineJoin='round';x.lineCap='round';
+  if(k==='pause'){rr(x,cx-s*.46,cy-s*.55,s*.3,s*1.1,s*.08);x.fill();rr(x,cx+s*.16,cy-s*.55,s*.3,s*1.1,s*.08);x.fill()}
+  else if(k==='prev'||k==='next'){
+    const d=k==='next'?-1:1; // arah segitiga
+    x.lineWidth=s*.12;x.beginPath();
+    x.moveTo(cx-d*s*.62,cy-s*.5);x.lineTo(cx-d*s*.62,cy+s*.5);x.lineTo(cx-d*s*.5,cy+s*.5);x.lineTo(cx-d*s*.5,cy-s*.5);x.closePath();x.fill();
+    x.beginPath();x.moveTo(cx+d*s*.62,cy-s*.52);x.lineTo(cx-d*s*.32,cy);x.lineTo(cx+d*s*.62,cy+s*.52);x.closePath();x.fill();x.stroke();
+  }else if(k==='replay'){
+    x.lineWidth=s*.13;const r=s*.52,a1=3.4;
+    x.beginPath();x.arc(cx,cy+s*.04,r,-2.45,a1,false);x.stroke();
+    const ex=cx+Math.cos(a1)*r,ey=cy+s*.04+Math.sin(a1)*r,dx=-Math.sin(a1),dy=Math.cos(a1),nx=-dy,ny=dx,h=s*.34;
+    x.beginPath();x.moveTo(ex+dx*h*.9,ey+dy*h*.9);x.lineTo(ex+nx*h*.75,ey+ny*h*.75);x.lineTo(ex-nx*h*.75,ey-ny*h*.75);x.closePath();x.fill();
+  }else if(k==='share'){
+    x.lineWidth=s*.12;x.beginPath();
+    x.moveTo(cx,cy-s*.62);x.lineTo(cx,cy+s*.2);x.moveTo(cx-s*.28,cy-s*.34);x.lineTo(cx,cy-s*.62);x.lineTo(cx+s*.28,cy-s*.34);
+    x.moveTo(cx-s*.26,cy-s*.12);x.lineTo(cx-s*.55,cy-s*.12);x.lineTo(cx-s*.55,cy+s*.62);x.lineTo(cx+s*.55,cy+s*.62);x.lineTo(cx+s*.55,cy-s*.12);x.lineTo(cx+s*.26,cy-s*.12);
+    x.stroke();
+  }
+  x.restore();
+}
+function drawGlass(cv,c,pi,L){
+  const x=cv.getContext('2d'),{GX,GY,GW,GH,P}=GL,F=L.d.font,N=L.N,isImg=pi<L.nImg,ti=pi-L.nImg,R=96;
+  x.clearRect(0,0,W,H);x.drawImage(gbg(),0,0);
+  x.textBaseline='middle';x.textAlign='center';
+  x.save();x.shadowColor='rgba(0,30,120,.35)';x.shadowBlur=10;
+  x.fillStyle='rgba(255,255,255,.9)';x.font='600 30px '+F;x.fillText(CARD_HANDLE,W/2,48);
+  x.fillStyle='rgba(255,255,255,.8)';x.font='400 26px '+F;x.fillText(CARD_FOOTER,W/2,H-38);x.restore();
+  // ---- kartu kaca ----
+  x.save();x.shadowColor='rgba(6,34,140,.42)';x.shadowBlur=80;x.shadowOffsetY=36;rr(x,GX,GY,GW,GH,R);x.fillStyle='#2f66e0';x.fill();x.restore();
+  x.save();rr(x,GX,GY,GW,GH,R);x.clip();
+  x.save();x.translate(GX+GW/2,GY+GH/2);x.scale(1.14,1.14);x.translate(-GX-GW/2,-GY-GH/2);x.drawImage(gbg(),0,0);x.restore(); // efek lensa
+  x.fillStyle='rgba(22,72,210,.26)';x.fillRect(GX,GY,GW,GH);
+  x.fillStyle=lg(x,GX,GY,GX+GW,GY+GH,[[0,'rgba(255,255,255,.36)'],[.5,'rgba(255,255,255,.08)'],[1,'rgba(255,255,255,.22)']]);x.fillRect(GX,GY,GW,GH);
+  let g=x.createRadialGradient(GX+220,GY+110,0,GX+220,GY+110,560);g.addColorStop(0,'rgba(255,255,255,.30)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(GX,GY,GW,GH);
+  [[64,.5],[44,.55],[24,.7]].forEach(t=>{ // tepi bias cahaya, memudar halus ke dalam
+    rr(x,GX,GY,GW,GH,R);x.lineWidth=t[0];
+    x.strokeStyle=lg(x,GX,GY,GX+GW,GY+GH,[[0,'rgba(255,255,255,'+.26*t[1]+')'],[.3,'rgba(255,255,255,'+.05*t[1]+')'],[.7,'rgba(255,255,255,'+.04*t[1]+')'],[1,'rgba(255,255,255,'+.22*t[1]+')']]);x.stroke();
+  });
+  x.restore();
+  [['rgba(110,235,255,.5)',-2],['rgba(255,140,230,.38)',2]].forEach(t=>{x.save();x.translate(t[1],t[1]);rr(x,GX,GY,GW,GH,R);x.lineWidth=3;x.strokeStyle=t[0];x.stroke();x.restore()});
+  rr(x,GX,GY,GW,GH,R);x.lineWidth=3.5;x.strokeStyle=lg(x,GX,GY,GX+GW,GY+GH,[[0,'rgba(255,255,255,.95)'],[.35,'rgba(255,255,255,.32)'],[.65,'rgba(255,255,255,.28)'],[1,'rgba(255,255,255,.85)']]);x.stroke();
+  // ---- header: sampul + judul ----
+  const AX=GX+P,AY=GY+P,AS=140;
+  x.save();x.shadowColor='rgba(0,20,100,.4)';x.shadowBlur=30;x.shadowOffsetY=12;rr(x,AX,AY,AS,AS,34);x.fillStyle='#021a4a';x.fill();x.restore();
+  x.save();rr(x,AX,AY,AS,AS,34);x.clip();if(LOGO.complete&&LOGO.naturalWidth)x.drawImage(LOGO,AX,AY,AS,AS);x.restore();
+  rr(x,AX,AY,AS,AS,34);x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=2;x.stroke();
+  const tm=fmtIOS(L.ts),TXx=AX+AS+36,TW=GX+GW-P-TXx;
+  const t1=L.to?'Untuk '+L.to:(L.from?'Dari '+L.from:'Pesan anonim');
+  const t2=L.to?(L.from?'Dari '+L.from:CARD_HANDLE):(L.from?CARD_HANDLE:tm.day+' · '+tm.time);
+  x.textAlign='left';x.save();x.shadowColor='rgba(0,30,120,.3)';x.shadowBlur=10;
+  x.fillStyle='#fff';x.font='600 48px '+F;x.fillText(fit(x,t1,TW),TXx,AY+AS/2-30);
+  x.fillStyle='rgba(255,255,255,.74)';x.font='400 40px '+F;x.fillText(fit(x,t2,TW),TXx,AY+AS/2+32);x.restore();
+  // ---- isi: gambar atau teks ----
+  const MT=GY+P+AS+40,MB=GY+GH-268,MH=MB-MT;
+  if(isImg){
+    const im=IMGC[L.imgs[pi]];
+    if(im&&im.naturalWidth){
+      const bw=GW-P*2,k=Math.min(bw/im.naturalWidth,MH/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k,px=GX+P+(bw-w)/2,py=MT+(MH-h)/2;
+      x.save();x.shadowColor='rgba(0,24,110,.4)';x.shadowBlur=44;x.shadowOffsetY=18;rr(x,px,py,w,h,40);x.fillStyle='#fff';x.fill();x.restore();
+      x.save();rr(x,px,py,w,h,40);x.clip();x.drawImage(im,px,py,w,h);x.restore();
+      rr(x,px,py,w,h,40);x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=3;x.stroke();
+    }
+  }else{
+    const lines=L.pages[ti]||[],lh=L.size*1.42,th=lines.length*lh;
+    const ty=(L.multi?MT:MT+Math.max(0,(MH-th)/2))+lh/2;
+    x.save();x.shadowColor='rgba(0,30,130,.28)';x.shadowBlur=12;
+    x.textBaseline='middle';x.fillStyle='#fff';x.font='400 '+L.size+'px '+F;
+    lines.forEach((l,i)=>x.fillText(l,GX+P,ty+i*lh));x.restore();
+  }
+  // ---- progres + kontrol ----
+  const BX=GX+P,BW=GW-P*2,BY=GY+GH-190,CY=GY+GH-94,fr=N>1?(pi+1)/N:.32;
+  x.textBaseline='middle';x.fillStyle='rgba(255,255,255,.82)';x.font='400 28px '+F;
+  x.textAlign='left';x.fillText(tm.time,BX,BY-36);
+  x.textAlign='right';x.fillText(N>1?(pi+1)+' / '+N:tm.day,BX+BW,BY-36);
+  rr(x,BX,BY-5,BW,10,5);x.fillStyle='rgba(255,255,255,.3)';x.fill();
+  rr(x,BX,BY-5,Math.max(10,BW*fr),10,5);x.fillStyle='#fff';x.fill();
+  x.save();x.shadowColor='rgba(0,30,130,.35)';x.shadowBlur=10;x.beginPath();x.arc(BX+BW*fr,BY,13,0,6.283);x.fillStyle='#fff';x.fill();x.restore();
+  const s=34;
+  gIcons(x,'replay',BX+30,CY,s,.95);
+  gIcons(x,'prev',BX+BW*.30,CY,s,N>1&&pi===0?.45:1);
+  gIcons(x,'pause',BX+BW*.5,CY,s*1.15,1);
+  gIcons(x,'next',BX+BW*.70,CY,s,N>1&&pi===N-1?.45:1);
+  gIcons(x,'share',BX+BW-30,CY,s,.95);
+}
 // ====== SFX (dibuat langsung oleh browser, tanpa file audio) ======
 let ac=null;
 function unlockAudio(){ // harus dipanggil saat tombol ditekan
@@ -629,7 +776,17 @@ async function showResult(row,chosen){
 }
 $('#px').onclick=()=>{$('#pop').classList.remove('show','done');parts=[];fxc.clearRect(0,0,innerWidth,innerHeight)};
 
+// ====== COOLDOWN KIRIM: 1 menit per perangkat (tetap berlaku setelah refresh) ======
+const CD_MS=60000,CD_KEY='last_send';let cdT=0;
+function cdLeft(){try{const t=+localStorage.getItem(CD_KEY)||0;return Math.min(CD_MS,Math.max(0,CD_MS-(Date.now()-t)))}catch(e){return 0}}
+function tickCd(){
+  clearTimeout(cdT);const l=cdLeft(),b=$('#send');
+  if(l>0){b.disabled=true;b.textContent='Tunggu '+Math.ceil(l/1000)+' detik';cdT=setTimeout(tickCd,250)}
+  else{b.disabled=false;b.textContent=retry?'Coba lagi':'Kirim'}
+}
+tickCd();
 $('#send').onclick=()=>{
+  if(cdLeft()>0){note('Tunggu '+Math.ceil(cdLeft()/1000)+' detik lagi sebelum kirim confess berikutnya.');return}
   if(procImg){note('Tunggu, gambar masih diproses.');return}
   if(!$('#txt').value.trim()){note('Isi pesannya dulu.');return}
   note('');
@@ -641,17 +798,26 @@ $('#cOk').onclick=()=>{closeSheet($('#cfm'));doSend()};
 async function doSend(){
   unlockAudio();
   const to=$('#to').value.trim(),msg=$('#txt').value.trim();
-  if(!msg)return;
+  if(!msg||cdLeft()>0)return;
   const btn=$('#send');btn.disabled=true;note('Mengirim…',true);
-  const keys=Object.keys(DES),design=keys[Math.random()*keys.length|0];
-  const row={to_name:to,from_name:$('#from').value.trim(),message:msg,color:design};
+  const keys=Object.keys(DES);
+  const row={to_name:to,from_name:$('#from').value.trim(),message:msg};
   if(pics.length)row.images=[...pics];
-  let error=await insertConfess(row);
-  // kolom "color" tidak ada di tabel -> coba lagi tanpa kolom itu
-  if(error&&error.code==='PGRST204'&&/color/i.test(error.message)){
-    const r2={...row};delete r2.color;
-    error=await insertConfess(r2);
+  let design=null,error=null;
+  if(!rpcOff){
+    const r=await submitRpc(row,keys);
+    if(r.off)rpcOff=true;else{error=r.error||null;design=r.design}
   }
+  if(rpcOff){ // jalur cadangan: insert langsung
+    design=pickLocal(keys);row.color=design;
+    error=await insertConfess(row);
+    // kolom "color" tidak ada di tabel -> coba lagi tanpa kolom itu
+    if(error&&error.code==='PGRST204'&&/color/i.test(error.message)){
+      const r2={...row};delete r2.color;
+      error=await insertConfess(r2);
+    }
+  }
+  if(!design)design=pickLocal(keys);
   btn.disabled=false;
   if(error){
     console.error('Supabase insert error: '+JSON.stringify(error));
@@ -668,7 +834,8 @@ async function doSend(){
     return;
   }
   retry=false;btn.textContent='Kirim';
-  try{sessionStorage.setItem('sent','1')}catch(e){}
+  try{sessionStorage.setItem('sent','1');localStorage.setItem(CD_KEY,String(Date.now()))}catch(e){}
+  tickCd();
   $('#to').value='';$('#from').value='';$('#txt').value='';
   pics=[];renderPics();
   clearDraft();upd();
