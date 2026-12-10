@@ -318,6 +318,16 @@ html .gta .go em{font-size:8.5px;font-weight:700}
 html[data-img] .tpc{background:rgba(255,255,255,.1);box-shadow:inset 1px 1px 1px -.5px rgba(255,255,255,.55),inset -1px -1px 1px -.5px rgba(255,255,255,.25)}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Patrick+Hand&display=swap">
+<style>
+#banov{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(12,12,18,.96);color:#fff;font-family:system-ui,-apple-system,sans-serif;text-align:center;overflow:auto}
+#banov.on{display:flex}
+#banov .bx{max-width:420px;width:100%}
+#banov h2{margin:10px 0 6px;font-size:24px}
+#banov .why{margin:16px 0;padding:14px;border-radius:14px;background:rgba(255,255,255,.1);text-align:left;white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.5}
+#banov .lbl{font-size:12px;opacity:.65;margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
+#banov .dur{font-size:15px;opacity:.9}
+#banov .ico{font-size:54px}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lgw" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="2" result="nb"/><feDisplacementMap in="SourceGraphic" in2="nb" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
@@ -433,12 +443,14 @@ function pickLocal(keys){
   try{localStorage.setItem('last_design',d)}catch(e){}
   return d;
 }
-async function submitRpc(row,keys){
+async function submitRpc(row,keys,noDev){
   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),20000);
   try{
+    const hd={apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'};
+    if(!noDev)hd['x-device-id']=deviceId(); // kode perangkat: sama di tiap confess dari perangkat ini
     const res=await fetch(SUPABASE_URL+'/rest/v1/rpc/kirim_confess',{
       method:'POST',signal:ctl.signal,
-      headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},
+      headers:hd,
       body:JSON.stringify({p_to:row.to_name,p_from:row.from_name,p_msg:row.message,p_images:row.images||null,p_topic:row.topic||'cerita',p_location:row.location||'',p_contact:row.contact||'',p_opts:keys,p_hp:($('#hp')||{}).value||''})
     });
     if(res.ok){
@@ -449,6 +461,7 @@ async function submitRpc(row,keys){
     let body={};try{body=await res.json()}catch(e){}
     return {error:{status:res.status,code:body.code||'',message:body.message||('HTTP '+res.status)}};
   }catch(e){
+    if(!noDev&&e.name!=='AbortError'){clearTimeout(timer);return submitRpc(row,keys,true)} // cadangan: header ditolak jaringan/CORS
     return {error:{status:0,code:'',message:e.name==='AbortError'?'timeout':'Failed to fetch'}};
   }finally{clearTimeout(timer)}
 }
@@ -2153,6 +2166,7 @@ async function doSend(){
   if(pics.length)row.images=[...pics];
   const r=await submitRpc(row,keys);
   const error=r.error||null;let design=r.design||null;
+  if(error&&/banned/.test(error.message||'')){btn.disabled=false;await window.checkBan();return}
   if(!design)design=pickLocal(keys);
   btn.disabled=false;
   if(error){
@@ -2177,6 +2191,7 @@ async function doSend(){
     return;
   }
   retry=false;$('#sendLb').textContent='Kirim';
+  fetch(SUPABASE_URL+'/rest/v1/rpc/tandai_device',{method:'POST',keepalive:true,headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_device:deviceId()})}).catch(()=>{}); // cadangan kode perangkat
   try{sessionStorage.setItem('sent','1');localStorage.setItem(CD_KEY,String(Date.now()))}catch(e){}
   tickCd();
   $('#to').value='';$('#from').value='';$('#txt').value='';$('#loc').value='';$('#ctc').value='';setTopic('cerita');
@@ -2189,14 +2204,44 @@ async function doSend(){
 
 // ====== FEED ======
 const PAGE=6;let fOff=0,fBusy=false;
+const DEVK='device_id';
+function devGet(){
+  let a='',b='';
+  try{a=localStorage.getItem(DEVK)||''}catch(e){}
+  try{const m=document.cookie.match(/(?:^|; )zg_dev=([^;]+)/);b=m?decodeURIComponent(m[1]):''}catch(e){}
+  return a||b;
+}
+function devSet(d){
+  try{localStorage.setItem(DEVK,d)}catch(e){}
+  try{document.cookie='zg_dev='+encodeURIComponent(d)+'; max-age=315360000; path=/; SameSite=Lax'}catch(e){}
+}
 function deviceId(){
-  let d='';try{d=localStorage.getItem('device_id')||''}catch(e){}
+  let d=devGet();
   if(!d){
     d='10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
-    try{localStorage.setItem('device_id',d)}catch(e){}
+    window._devFresh=true;
   }
+  devSet(d); // tulis ulang ke localStorage + cookie supaya yang terhapus pulih
   return d;
 }
+// Cadangan ke-3: IndexedDB. Kalau localStorage + cookie dihapus tapi IndexedDB masih ada, ID lama dipulihkan.
+(function(){
+  try{
+    const rq=indexedDB.open('zg_dev',1);
+    rq.onupgradeneeded=()=>rq.result.createObjectStore('k');
+    rq.onsuccess=()=>{
+      const db=rq.result;
+      try{
+        const g=db.transaction('k').objectStore('k').get('id');
+        g.onsuccess=()=>{
+          const old=g.result,cur=deviceId();
+          if(old&&old!==cur&&window._devFresh){devSet(old);location.reload();return}
+          if(!old||old!==cur){try{db.transaction('k','readwrite').objectStore('k').put(cur,'id')}catch(e){}}
+        };
+      }catch(e){}
+    };
+  }catch(e){}
+})();
 const DEV=deviceId();
 async function rpc(fn,body){
   const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -2404,6 +2449,43 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
   load();setTimeout(tick,2500);setInterval(tick,10000);
   setInterval(load,300000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+})();
+</script>
+<div id="banov" role="alertdialog" aria-modal="true" aria-labelledby="banT"><div class="bx"><div class="ico">🚫</div><h2 id="banT">Akses dibatasi</h2><div class="dur" id="banD"></div><div class="why"><div class="lbl">Alasan</div><span id="banR"></span></div><div class="dur" style="font-size:13px;opacity:.6">Perangkat ini tidak bisa mengirim confess.</div></div></div>
+<script>
+// ====== BAN / BLOKIR PERANGKAT ======
+(function(){
+  let tm=0;
+  function fmtLeft(ms){
+    const s=Math.max(0,Math.ceil(ms/1000)),d=s/86400|0,h=s%86400/3600|0,m=s%3600/60|0,x=s%60;
+    if(d)return d+' hari '+h+' jam';if(h)return h+' jam '+m+' menit';if(m)return m+' menit '+x+' detik';return x+' detik';
+  }
+  function show(b){
+    document.getElementById('banR').textContent=b.reason||'-';
+    const blk=b.kind==='block'||!b.until;
+    document.getElementById('banT').textContent=blk?'Perangkat diblokir':'Perangkat di-ban';
+    const D=document.getElementById('banD');
+    document.getElementById('banov').classList.add('on');document.body.style.overflow='hidden';
+    clearInterval(tm);
+    if(blk){D.textContent='Durasi: permanen';return}
+    const u=new Date(b.until).getTime();
+    const tick=()=>{
+      const l=u-Date.now();
+      if(l<=0){clearInterval(tm);location.reload();return}
+      D.textContent='Durasi sampai '+new Date(u).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' · sisa '+fmtLeft(l);
+    };
+    tick();tm=setInterval(tick,1000);
+  }
+  window.checkBan=async function(){
+    try{
+      const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/cek_ban',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_device:deviceId()})});
+      if(!r.ok)return false;const b=await r.json();
+      if(b&&b.reason!==undefined){show(b);return true}
+    }catch(e){}
+    return false;
+  };
+  window.checkBan();
+  addEventListener('visibilitychange',()=>{if(!document.hidden)window.checkBan()});
 })();
 </script>
 </body>
