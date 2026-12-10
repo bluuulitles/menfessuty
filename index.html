@@ -289,13 +289,30 @@ html[data-img] .th,html[data-img] .opt,html[data-img] .alt{box-shadow:inset 2px 
 /* ===== tombol kirim bulat di pojok kanan bawah kolom teks + navbar fixed ===== */
 .gta{position:relative}
 .gta textarea{padding-bottom:84px}
-html .gta .go{position:absolute;right:12px;bottom:10px;left:auto;width:60px;height:auto;min-height:0;margin:0;padding:9px 0 6px;border-radius:30px;display:flex;flex-direction:column;align-items:center;gap:2px;z-index:4}
+html .gta .go{position:absolute;right:12px;bottom:10px;left:auto;width:58px;height:58px;min-height:0;margin:0;padding:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;z-index:4}
 .gta .go svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .gta .go em{font-style:normal;font-size:10.5px;font-weight:600;line-height:1;letter-spacing:0}
-html:not([data-img]) .gta .go{height:auto;margin:0;border-radius:30px;background:var(--ac)}
-html[data-img] .gta .go{height:auto;border-radius:30px}
+html:not([data-img]) .gta .go{height:58px;margin:0;border-radius:50%;background:var(--ac)}
+html[data-img] .gta .go{height:58px;border-radius:50%}
 .nav{position:fixed!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 26px)!important}
 .wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+
+/* ===== v4: tombol kirim di garis bawah kotak, lebih kecil ===== */
+html .gta{overflow:visible;margin-bottom:14px}
+html .gta textarea{padding-bottom:26px;min-height:140px}
+html .gta .go{right:16px;bottom:-22px;width:46px;height:46px;gap:1px;box-shadow:0 0 0 4px var(--bg),0 4px 14px rgba(0,0,0,.3)}
+html[data-img] .gta .go{height:46px;box-shadow:inset 2px 2px 1px -1px rgba(255,255,255,.75),inset -2px -2px 1px -1px rgba(255,255,255,.35),0 8px 20px rgba(10,132,255,.35),0 2px 6px rgba(0,0,0,.25)}
+html:not([data-img]) .gta .go{height:46px}
+html .gta .go svg{width:18px;height:18px}
+html .gta .go em{font-size:8.5px;font-weight:700}
+.cnt{text-align:left!important;padding:0 17px!important;margin:0 0 14px!important;min-height:20px}
+
+/* ===== header post feed: topik + tanggal ===== */
+.fh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.tpc{display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:13px;font-weight:600;color:var(--ac);background:var(--fill);padding:5px 11px;border-radius:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpc svg{flex:none;width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fh time{flex:none;font-size:13px;font-weight:600;color:var(--mut)}
+html[data-img] .tpc{background:rgba(255,255,255,.1);box-shadow:inset 1px 1px 1px -.5px rgba(255,255,255,.55),inset -1px -1px 1px -.5px rgba(255,255,255,.25)}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Patrick+Hand&display=swap">
 </head>
@@ -307,7 +324,7 @@ html[data-img] .gta .go{height:auto;border-radius:30px}
   <div class="bn" id="bn" hidden><div class="bnt" id="bnt"></div></div>
   <div id="vSend">
   <div class="grp" id="g1">
-    <label class="cell"><span>Untuk</span><input id="to" maxlength="40" placeholder="Nama penerima (opsional)"></label>
+    <label class="cell"><span>Untuk</span><input id="to" maxlength="40" placeholder="Kosongkan jika anonim"></label>
     <label class="cell"><span>Dari</span><input id="from" maxlength="40" placeholder="Kosongkan jika anonim"></label>
   <div class="cell"><span>Topik</span><div class="dd" id="dd"><button type="button" class="ddb" id="ddb" aria-haspopup="listbox" aria-expanded="false"><svg class="ic" id="tpic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c2.6-1 5.2-.8 8 .9 2.8-1.7 5.4-1.9 8-.9v12.4c-2.6-1-5.2-.8-8 .9-2.8-1.7-5.4-1.9-8-.9z"/><path d="M12 6.9v12.4"/></svg><b id="tplb">Cerita</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button><div class="ddm" id="ddm" role="listbox" aria-label="Topik (opsional)" hidden><button type="button" role="option" data-t="cerita" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c2.6-1 5.2-.8 8 .9 2.8-1.7 5.4-1.9 8-.9v12.4c-2.6-1-5.2-.8-8 .9-2.8-1.7-5.4-1.9-8-.9z"/><path d="M12 6.9v12.4"/></svg>Cerita<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button type="button" role="option" data-t="tanya" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-5.5L8.5 20v-3.5H6A2.5 2.5 0 0 1 3.5 14V7A2.5 2.5 0 0 1 6 4.5z"/><path d="M9.9 9.3a2.2 2.2 0 1 1 3.4 1.8c-.8.5-1.3.9-1.3 1.7"/><circle cx="12" cy="14.2" r=".5" fill="currentColor"/></svg>Tanya<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button type="button" role="option" data-t="kehilangan" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/><path d="M8.3 10.5h4.4"/></svg>Kehilangan<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button type="button" role="option" data-t="confess" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2s-7.5-4.5-7.5-10.3A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.5c0 5.8-7.5 10.3-7.5 10.3z"/></svg>Confess<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div></div>
   <label class="cell kh" hidden><span>Lokasi</span><input id="loc" maxlength="80" placeholder="Terakhir terlihat di mana (opsional)"></label>
@@ -1673,55 +1690,8 @@ Object.assign(DES,{
   maps:{name:'Ulasan Google Maps',cw:984,ch:500,pad:0,row:0,tph:0,tpv:0,stat:36,smax:46,smin:34,sm:38,font:FONT_I,draw:drawMaps}
 });
 
-// ====== DESAIN: CHATGPT, SPOTIFY WRAPPED ======
+// ====== DESAIN: SPOTIFY WRAPPED ======
 function wrapTxt(x,t,mw){const out=[];let ln='';t.split(' ').forEach(w=>{const tt=ln?ln+' '+w:w;if(x.measureText(tt).width>mw&&ln){out.push(ln);ln=w}else ln=tt});if(ln)out.push(ln);return out}
-function drawGPT(cv,c,pi,L){
-  const x=cv.getContext('2d'),F=L.d.font,TX='#ececec',GY='#b4b4b4',BB='#2f2f2f',Y0=200,RM=1032;
-  x.clearRect(0,0,W,H);x.fillStyle='#212121';x.fillRect(0,0,W,H);
-  x.textBaseline='middle';x.textAlign='left';
-  x.strokeStyle=TX;x.lineWidth=4;x.lineCap='round';x.lineJoin='round';
-  x.beginPath();x.moveTo(48,74);x.lineTo(84,74);x.moveTo(48,98);x.lineTo(70,98);x.stroke();
-  x.fillStyle=TX;x.font='600 36px '+F;x.textAlign='center';x.fillText('ChatGPT',W/2-14,86);
-  const hw=x.measureText('ChatGPT').width/2+W/2-14;x.strokeStyle=GY;x.lineWidth=3;x.beginPath();x.moveTo(hw+14,81);x.lineTo(hw+22,90);x.lineTo(hw+30,81);x.stroke();
-  x.strokeStyle=TX;x.lineWidth=4;rr(x,986,66,38,38,9);x.stroke();x.beginPath();x.moveTo(1000,98);x.lineTo(1020,74);x.stroke();
-  let bh=0;
-  if(pi<L.nImg){
-    const im=IMGC[L.imgs[pi]],mw=720,mh=L.d.ch-60;let iw=mw,ih=mw*.75;
-    if(im&&im.naturalWidth){const k=Math.min(mw/im.naturalWidth,mh/im.naturalHeight);iw=im.naturalWidth*k;ih=im.naturalHeight*k}
-    x.save();rr(x,RM-iw,Y0,iw,ih,28);x.clip();
-    if(im&&im.naturalWidth)x.drawImage(im,RM-iw,Y0,iw,ih);else{x.fillStyle=BB;x.fillRect(RM-iw,Y0,iw,ih)}
-    x.restore();bh=ih;
-  }else{
-    const lines=L.pages[pi-L.nImg]||[],lh=L.size*1.42,mq=pi===L.nImg?meta3(L):[];
-    x.font='400 '+L.size+'px '+F;let tw=0;lines.forEach(l=>tw=Math.max(tw,x.measureText(l).width));
-    x.font='400 28px '+F;mq.forEach(m=>tw=Math.max(tw,x.measureText(m[0]+': '+m[1]).width));
-    tw=Math.max(tw,60);const bw=tw+64,BX=RM-bw;bh=26+mq.length*44+lines.length*lh+26;
-    rr(x,BX,Y0,bw,bh,Math.min(36,bh/2));x.fillStyle=BB;x.fill();
-    x.textAlign='left';x.fillStyle=GY;x.font='400 28px '+F;
-    mq.forEach((m,i)=>x.fillText(fit(x,m[0]+': '+m[1],tw),BX+32,Y0+26+i*44+22));
-    x.fillStyle=TX;x.font='400 '+L.size+'px '+F;
-    lines.forEach((l,i)=>x.fillText(l,BX+32,Y0+26+mq.length*44+lh*(i+.5)));
-  }
-  if(pi===L.N-1){
-    let ry=Y0+bh+50;x.textAlign='left';x.fillStyle=TX;x.font='400 36px '+F;
-    wrapTxt(x,'Sudah kuteruskan. Pesanmu akan diposting secara anonim lewat uty.fess, semoga dia membacanya.',984).forEach((l,i)=>x.fillText(l,48,ry+i*54+20));
-    const n=wrapTxt(x,'Sudah kuteruskan. Pesanmu akan diposting secara anonim lewat uty.fess, semoga dia membacanya.',984).length,iy=ry+n*54+40;
-    x.strokeStyle=GY;x.lineWidth=3.5;x.lineCap='round';x.lineJoin='round';
-    rr(x,52,iy-8,24,28,6);x.stroke();rr(x,60,iy-16,24,28,6);x.stroke();
-    thumbSm(x,170,iy+4,GY);
-    x.save();x.strokeStyle=GY;x.lineWidth=5;x.scale(.6,.6);ytThumb(x,270/.6,(iy+4)/.6,true);x.restore();
-    x.beginPath();x.moveTo(370,iy+14);x.lineTo(370,iy+24);x.lineTo(396,iy+24);x.lineTo(396,iy+14);x.moveTo(383,iy+18);x.lineTo(383,iy-6);x.moveTo(375,iy+2);x.lineTo(383,iy-6);x.lineTo(391,iy+2);x.stroke();
-    x.beginPath();x.arc(490,iy+8,13,.4,5.4);x.moveTo(500,iy-8);x.lineTo(504,iy+2);x.lineTo(494,iy+2);x.stroke();
-  }
-  page3(x,L,pi,W/2,1186,GY,F);
-  rr(x,48,1226,984,84,42);x.fillStyle=BB;x.fill();
-  x.strokeStyle=TX;x.lineWidth=4;x.beginPath();x.moveTo(84,1268);x.lineTo(112,1268);x.moveTo(98,1254);x.lineTo(98,1282);x.stroke();
-  x.textAlign='left';x.fillStyle='#9b9b9b';x.font='400 32px '+F;x.fillText('Tanya apa saja',144,1268);
-  x.strokeStyle=GY;x.lineWidth=3.5;rr(x,904,1250,16,30,8);x.stroke();x.beginPath();x.arc(912,1268,18,.1,Math.PI-.1);x.moveTo(912,1286);x.lineTo(912,1294);x.stroke();
-  x.beginPath();x.arc(984,1268,32,0,6.283);x.fillStyle='#fff';x.fill();
-  x.fillStyle='#000';[[970,14],[982,28],[994,18]].forEach(a=>{rr(x,a[0]-3,1268-a[1]/2,6,a[1],3);x.fill()});
-  x.textAlign='center';x.fillStyle='#8e8e8e';x.font='400 22px '+F;x.fillText(CARD_HANDLE+'  ·  '+CARD_FOOTER,W/2,1334);x.lineCap='butt';
-}
 function drawWrapped(cv,c,pi,L){
   const x=cv.getContext('2d'),F=L.d.font,R=rng(tsSeed(L)+71),Y0=230;
   const P=[['#1ed760','#7b3fe4','#111'],['#ff4fa3','#ffe14d','#111'],['#a259ff','#1ed760','#111'],['#ff6b2c','#ffe14d','#111'],['#4d7cff','#ff4fa3','#fff'],['#ffe14d','#a259ff','#111']];
@@ -1756,7 +1726,6 @@ function drawWrapped(cv,c,pi,L){
   x.fillStyle=SOFT;x.font='500 26px '+F;x.fillText(fmtWaktu(L.ts).split(' · ')[0]+'  ·  '+CARD_FOOTER,W/2-120,1310);
 }
 Object.assign(DES,{
-  gpt:{name:'ChatGPT',cw:720,ch:700,pad:0,row:44,tph:0,tpv:26,stat:36,smax:46,smin:34,sm:36,font:FONT_I,draw:drawGPT},
   wrapped:{name:'Spotify Wrapped',cw:900,ch:950,pad:0,row:100,tph:0,tpv:0,stat:36,smax:72,smin:46,sm:52,fw:800,font:FONT_I,draw:drawWrapped}
 });
 
@@ -1984,14 +1953,22 @@ function ago(t){
 function feedPost(c){
   const box=document.createElement('article');box.className='post ft';
   const p=document.createElement('p');p.textContent=c.message||'';
+  const tk=TOPICS.includes(String(c.topic||'').toLowerCase())?String(c.topic).toLowerCase():'cerita';
+  const TLB={cerita:'Cerita',tanya:'Tanya',kehilangan:'Kehilangan',confess:'Confess'};
+  const fh=document.createElement('div');fh.className='fh';
+  const chip=document.createElement('div');chip.className='tpc';
+  chip.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+TOPIC_IC[tk]+'</svg>';
+  chip.appendChild(document.createTextNode(TLB[tk]+' · #UTYFESS'+tk));
+  const dt=document.createElement('time'),dd=new Date(c.created_at);
+  if(!isNaN(dd)){const M=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],z=n=>String(n).padStart(2,'0');dt.textContent=dd.getDate()+' '+M[dd.getMonth()]+', '+z(dd.getHours())+'.'+z(dd.getMinutes())}
+  fh.append(chip,dt);
   const row=document.createElement('div');row.className='fr';
   const mt=document.createElement('div');mt.className='mt';
   const part=(l,v)=>{if(!v)return;const e=document.createElement('div');e.append(l+' ');const b=document.createElement('b');b.textContent=v;e.appendChild(b);mt.appendChild(e)};
   part('Untuk:',(c.to_name||'').trim());part('Dari:',(c.from_name||'').trim());
-  const tm=document.createElement('div');tm.textContent=ago(c.created_at);mt.appendChild(tm);
   const b=document.createElement('button');b.type='button';b.className='like';b.setAttribute('aria-label','Suka');
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2s-7.5-4.5-7.5-10.3A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.5c0 5.8-7.5 10.3-7.5 10.3z"/></svg><b></b>';
-  row.append(mt,b);box.append(p,row);
+  row.append(mt,b);box.append(fh,p,row);
   let liked=!!c.liked,n=+c.likes||0,wait=false;
   const paint=()=>{b.setAttribute('aria-pressed',liked);b.querySelector('b').textContent=n};
   paint();
