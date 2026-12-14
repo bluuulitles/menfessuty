@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, viewport-fit=cover">
 <link rel="preconnect" href="https://gzzhlssvfesgfrkmybmr.supabase.co" crossorigin>
+<meta name="description" content="Kirim menfess anonim dengan mudah. uty.fess">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
 <title>uty.fess</title>
 <style>
@@ -3133,7 +3134,17 @@ function msGet(){try{const a=JSON.parse(localStorage.getItem(MS_KEY)||'[]');retu
 function msSet(a){try{localStorage.setItem(MS_KEY,JSON.stringify(a.slice(0,30)))}catch(e){}}
 function msSave(row){const a=msGet();a.unshift({m:row.message,tp:row.topic||'cerita',ts:Date.now()});msSet(a)}
 const normT=s=>String(s||'').replace(/\s+/g,' ').trim();
-async function msCheck(){ // cocokkan menfess milikmu dengan yang sudah tampil di Feed
+async function msCheck(){
+  // jalur utama: fungsi confess_saya di server (status akurat)
+  try{
+    const sv=await rpc('confess_saya',{p_device:DEV});
+    if(Array.isArray(sv)){
+      const a=sv.map(r=>({m:r.message,tp:r.topic||'cerita',ts:new Date(r.created_at).getTime()||Date.now(),rid:String(r.id),pid:r.done?String(r.id):null}));
+      const loc=msGet().filter(x=>!x.rid&&Date.now()-x.ts<3*60000&&!a.some(y=>normT(y.m)===normT(x.m)));
+      const all=[...loc,...a];msSet(all);return all;
+    }
+  }catch(e){}
+  // cadangan: cocokkan menfess milikmu dengan yang sudah tampil di Feed
   const a=msGet(),need=a.filter(x=>!x.pid);if(!need.length)return a;
   const oldest=Math.min(...need.map(x=>x.ts));let off=0;
   for(let pg=0;pg<6;pg++){
@@ -3159,7 +3170,7 @@ function mineCard(x){
   const ms=document.createElement('div');ms.className='ms';
   const st=document.createElement('span');st.className='st'+(x.pid?' ok':'');
   const age=Date.now()-x.ts;
-  st.innerHTML='<i></i>'+(x.pid?'Sudah diposting':age<864e5?'Menunggu admin':'Belum tampil di Feed');
+  st.innerHTML='<i></i>'+(x.pid?'Sudah diposting':(x.rid||age<864e5)?'Menunggu admin':'Belum tampil di Feed');
   ms.appendChild(st);box.append(fh,p,ms);
   if(x.pid){
     const mb=document.createElement('div');mb.className='mb';
@@ -3172,7 +3183,6 @@ function mineCard(x){
 async function renderMine(){
   const w=$('#mine');const draw=a=>{w.textContent='';if(!a.length){const e=document.createElement('div');e.className='fmsg';e.textContent='Belum ada menfess dari perangkat ini.';w.appendChild(e);return}a.forEach(x=>w.appendChild(mineCard(x)))};
   draw(msGet());
-  if(!msGet().some(x=>!x.pid))return;
   if(navigator.onLine===false)return;
   const hint=document.createElement('div');hint.className='fmsg';hint.textContent='Memeriksa status…';w.prepend(hint);
   try{draw(await msCheck())}catch(e){hint.remove()}
