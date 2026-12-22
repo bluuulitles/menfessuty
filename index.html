@@ -647,6 +647,8 @@ button:focus-visible,a:focus-visible,[role=option]:focus-visible{outline:2px sol
 .mn .st{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;padding:6px 12px;border-radius:14px;background:var(--fill)}
 .mn .st i{width:8px;height:8px;border-radius:50%;background:#ff9f0a}
 .mn .st.ok{color:#30b955}.mn .st.ok i{background:#30b955}
+.mn .st.no{color:#ff453a}.mn .st.no i{background:#ff453a}
+.mn .why{margin-top:10px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
 .mn .mb{display:flex;gap:8px;margin-top:12px}
 .mn .mb button{flex:1;min-height:44px;border:0;border-radius:12px;background:var(--fill);color:var(--ac);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .mn time{font-size:13px;color:var(--mut)}
@@ -3157,6 +3159,15 @@ async function msCheck(){
   }
   msSet(a);return a;
 }
+async function msReject(a,old){ // ambil status ditolak + alasan dari server
+  const ids=a.map(x=>x.rid).filter(Boolean);
+  a.forEach(x=>{const o=old.find(y=>y.rid&&y.rid===x.rid);if(o&&o.rej)x.rej=o.rej});
+  if(ids.length)try{
+    const r=await rpc('confess_ditolak',{p_ids:ids});
+    a.forEach(x=>{const h=r.find(y=>y.id===x.rid);if(h){x.rej=h.reason;x.pid=null}else delete x.rej});
+  }catch(e){}
+  msSet(a);return a;
+}
 function mineCard(x){
   const box=document.createElement('article');box.className='post mn';
   const tk=TOPICS.includes(x.tp)?x.tp:'cerita',TLB={cerita:'Cerita',tanya:'Tanya',kehilangan:'Kehilangan',confess:'Confess'};
@@ -3168,11 +3179,12 @@ function mineCard(x){
   fh.append(chip,dt);
   const p=document.createElement('p');p.textContent=x.m||'';
   const ms=document.createElement('div');ms.className='ms';
-  const st=document.createElement('span');st.className='st'+(x.pid?' ok':'');
+  const st=document.createElement('span');st.className='st'+(x.rej?' no':x.pid?' ok':'');
   const age=Date.now()-x.ts;
-  st.innerHTML='<i></i>'+(x.pid?'Sudah diposting':(x.rid||age<864e5)?'Menunggu admin':'Belum tampil di Feed');
+  st.innerHTML='<i></i>'+(x.rej?'Ditolak admin':x.pid?'Sudah diposting':(x.rid||age<864e5)?'Menunggu admin':'Belum tampil di Feed');
   ms.appendChild(st);box.append(fh,p,ms);
-  if(x.pid){
+  if(x.rej){const w=document.createElement('div');w.className='why';w.textContent='Alasan: '+x.rej;box.appendChild(w)}
+  if(x.pid&&!x.rej){
     const mb=document.createElement('div');mb.className='mb';
     const v=document.createElement('button');v.type='button';v.textContent='Lihat di Feed';v.onclick=()=>{location.hash='#post-'+encodeURIComponent(x.pid)};
     const s=document.createElement('button');s.type='button';s.textContent='Bagikan';s.onclick=()=>shareLink(x.pid,x.m);
@@ -3185,7 +3197,7 @@ async function renderMine(){
   draw(msGet());
   if(navigator.onLine===false)return;
   const hint=document.createElement('div');hint.className='fmsg';hint.textContent='Memeriksa status…';w.prepend(hint);
-  try{draw(await msCheck())}catch(e){hint.remove()}
+  try{const old=msGet();draw(await msReject(await msCheck(),old))}catch(e){hint.remove()}
 }
 function setFeedTab(t){
   document.querySelectorAll('#fSeg button').forEach(x=>x.classList.toggle('on',x.dataset.f===t));
