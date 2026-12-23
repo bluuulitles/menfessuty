@@ -657,6 +657,16 @@ button:focus-visible,a:focus-visible,[role=option]:focus-visible{outline:2px sol
 </style>
 <script>try{var d0=document.documentElement,t0=new Date(),k0=t0.getFullYear()+'-'+(t0.getMonth()+1)+'-'+t0.getDate();if(localStorage.getItem('hm_intro')==='0'||(localStorage.getItem('hm_daily')!=='0'&&localStorage.getItem('hm_seen')===k0))d0.classList.add('nointro');else if(localStorage.getItem('hm_gate')!=='0')d0.classList.add('gwon')}catch(e){document.documentElement.classList.add('gwon')}</script>
 <script>(function(){if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)&&!document.documentElement.classList.contains('nointro')){var d=document.documentElement;d.classList.add('mvpre');setTimeout(function(){d.classList.remove('mvpre')},4000)}})()</script>
+<style>
+/* tolak isian tanda baca saja di Untuk / Dari */
+html #g1 .cell.tolak{outline:2px solid #ff3b30!important;outline-offset:-2px;border-radius:10px;box-shadow:0 0 14px rgba(255,59,48,.65),inset 0 0 10px rgba(255,59,48,.25)}
+html #g1 .cell.tolak input::placeholder{color:#ff3b30!important;-webkit-text-fill-color:#ff3b30!important;opacity:1!important;font-weight:700}
+html #g1 .cell.tolak.redup input::placeholder{opacity:.1!important}
+/* topik baru */
+.ddm{max-height:min(60vh,420px);overflow-y:auto}
+.terbang{position:fixed;bottom:-30px;z-index:80;pointer-events:none;animation:terbang 1.6s ease-out forwards}
+@keyframes terbang{to{transform:translateY(-70vh) rotate(25deg);opacity:0}}
+</style>
 </head>
 <body data-v="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lgw" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="2" result="nb"/><feDisplacementMap in="SourceGraphic" in2="nb" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
@@ -794,7 +804,7 @@ button:focus-visible,a:focus-visible,[role=option]:focus-visible{outline:2px sol
   <div class="grp" id="g1">
     <label class="cell"><span>Untuk</span><input id="to" maxlength="40" placeholder="Kosongkan jika anonim"></label>
     <label class="cell"><span>Dari</span><input id="from" maxlength="40" placeholder="Kosongkan jika anonim"></label>
-  <div class="cell"><span>Topik</span><div class="dd" id="dd"><button type="button" class="ddb" id="ddb" aria-haspopup="listbox" aria-expanded="false"><svg class="ic" id="tpic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c2.6-1 5.2-.8 8 .9 2.8-1.7 5.4-1.9 8-.9v12.4c-2.6-1-5.2-.8-8 .9-2.8-1.7-5.4-1.9-8-.9z"/><path d="M12 6.9v12.4"/></svg><b id="tplb">Cerita</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button><div class="ddm" id="ddm" role="listbox" aria-label="Topik (opsional)" hidden><button type="button" role="option" data-t="cerita" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c2.6-1 5.2-.8 8 .9 2.8-1.7 5.4-1.9 8-.9v12.4c-2.6-1-5.2-.8-8 .9-2.8-1.7-5.4-1.9-8-.9z"/><path d="M12 6.9v12.4"/></svg>Cerita<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button type="button" role="option" data-t="tanya" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-5.5L8.5 20v-3.5H6A2.5 2.5 0 0 1 3.5 14V7A2.5 2.5 0 0 1 6 4.5z"/><path d="M9.9 9.3a2.2 2.2 0 1 1 3.4 1.8c-.8.5-1.3.9-1.3 1.7"/><circle cx="12" cy="14.2" r=".5" fill="currentColor"/></svg>Tanya<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button type="button" role="option" data-t="kehilangan" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/><path d="M8.3 10.5h4.4"/></svg>Kehilangan<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button type="button" role="option" data-t="confess" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2s-7.5-4.5-7.5-10.3A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.5c0 5.8-7.5 10.3-7.5 10.3z"/></svg>Confess<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div></div>
+  <div class="cell"><span>Topik</span><div class="dd" id="dd"><button type="button" class="ddb" id="ddb" aria-haspopup="listbox" aria-expanded="false"><svg class="ic" id="tpic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c2.6-1 5.2-.8 8 .9 2.8-1.7 5.4-1.9 8-.9v12.4c-2.6-1-5.2-.8-8 .9-2.8-1.7-5.4-1.9-8-.9z"/><path d="M12 6.9v12.4"/></svg><b id="tplb">Cerita</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button><div class="ddm" id="ddm" role="listbox" aria-label="Topik (opsional)" hidden><button type="button" role="option" data-t="cerita" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c2.6-1 5.2-.8 8 .9 2.8-1.7 5.4-1.9 8-.9v12.4c-2.6-1-5.2-.8-8 .9-2.8-1.7-5.4-1.9-8-.9z"/><path d="M12 6.9v12.4"/></svg>Cerita<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button type="button" role="option" data-t="tanya" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-5.5L8.5 20v-3.5H6A2.5 2.5 0 0 1 3.5 14V7A2.5 2.5 0 0 1 6 4.5z"/><path d="M9.9 9.3a2.2 2.2 0 1 1 3.4 1.8c-.8.5-1.3.9-1.3 1.7"/><circle cx="12" cy="14.2" r=".5" fill="currentColor"/></svg>Tanya<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button type="button" role="option" data-t="kehilangan" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/><path d="M8.3 10.5h4.4"/></svg>Kehilangan<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button type="button" role="option" data-t="confess" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2s-7.5-4.5-7.5-10.3A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.5c0 5.8-7.5 10.3-7.5 10.3z"/></svg>Confess<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button type="button" role="option" data-t="cari" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.5-3.4 2.6-5 5.5-5s5 1.600 5.500 5"/><path d="M17.500 11.500s-3-1.700-3-4a1.600 1.600 0 0 1 3-.800 1.600 1.600 0 0 1 3 .800c0 2.300-3 4-3 4z"/></svg>Cari teman/pacar<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button type="button" role="option" data-t="jokes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M7.800 13.500c1 2.300 2.500 3.400 4.200 3.400s3.200-1.100 4.200-3.400z"/><path d="M8.500 9.500h1.500M14 9.500h1.500"/></svg>Jokes<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button type="button" role="option" data-t="perkuliahan" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 9L12 4.500 21.500 9 12 13.500z"/><path d="M6.500 11v5c3.200 2.600 7.800 2.600 11 0v-5M21.500 9v6"/></svg>Perkuliahan<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button type="button" role="option" data-t="help" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3.500"/><path d="M6 6l3.500 3.500M14.500 14.500L18 18M18 6l-3.500 3.500M9.500 14.500L6 18"/></svg>Help<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div></div>
   <label class="cell kh" hidden><span>Lokasi</span><input id="loc" maxlength="80" placeholder="Terakhir terlihat di mana (opsional)"></label>
     <label class="cell kh" hidden><span>Kontak</span><input id="ctc" maxlength="60" placeholder="No. HP atau IG (opsional)"></label>
   </div>
@@ -851,6 +861,14 @@ button:focus-visible,a:focus-visible,[role=option]:focus-visible{outline:2px sol
       <span class="ot"><b>Menfess Biasa <span class="tag free">GRATIS</span></b>
       <small>Di-upload manual oleh admin, estimasi 1 jam lebih.</small></span>
     </button>
+  </div>
+</div>
+<div class="mode" id="cari" role="dialog" aria-modal="true" aria-labelledby="crt">
+  <div class="sheet">
+    <h2 id="crt">Lagi cari apa?</h2>
+    <p>Pilih salah satu dulu.</p>
+    <button class="opt" type="button" data-c="teman"><i class="oi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.500" cy="8.500" r="3"/><circle cx="16.500" cy="9.500" r="2.500"/><path d="M3 19c.500-3.500 2.600-5 5.500-5s5 1.500 5.500 5M15 14.500c3 0 5 1.400 5.500 4.500"/></svg></i><span class="ot"><b>Cari teman</b><small>Teman ngobrol, nugas, atau mabar.</small></span></button>
+    <button class="opt" type="button" data-c="pacar"><i class="oi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 18s-6-3.600-6-8.200A3.300 3.300 0 0 1 9.500 8a3.300 3.300 0 0 1 6 1.800c0 4.600-6 8.200-6 8.200z"/><path d="M15.500 6.200a3 3 0 0 1 5 2.200c0 2.600-2 4.600-3.500 5.800"/></svg></i><span class="ot"><b>Cari pacar</b><small>Siapa tahu jodohmu baca ini.</small></span></button>
   </div>
 </div>
 <div class="mode" id="cfm" role="dialog" aria-modal="true" aria-labelledby="ctt">
@@ -949,7 +967,7 @@ function openSheet(m,focusEl){lastFocus=document.activeElement;m.classList.add('
 function closeSheet(m){m.classList.remove('show');document.body.style.overflow='';openSh=null;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 addEventListener('keydown',e=>{
   if(!openSh)return;
-  if(e.key==='Escape'&&openSh.id==='cfm'){closeSheet(openSh);return}
+  if(e.key==='Escape'&&(openSh.id==='cfm'||openSh.id==='cari')){closeSheet(openSh);return}
   if(e.key==='Tab'){ // fokus tetap di dalam sheet
     const b=[...openSh.querySelectorAll('button')],i=b.indexOf(document.activeElement);
     e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus();
@@ -963,27 +981,61 @@ addEventListener('keydown',e=>{
   $('#mFree').onclick=()=>{closeSheet($('#mode'))};
 })();
 
+// popup Cari teman / pacar
+(function(){
+  const m=$('#cari');
+  m.addEventListener('click',e=>{
+    if(e.target===m){closeSheet(m);return}
+    const b=e.target.closest('[data-c]');if(!b)return;
+    const k=b.dataset.c;setTopic(k);saveDraft();closeSheet(m);
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    const em=k==='pacar'?['💘','💕','🌹']:['🤝','✨','👋'];
+    for(let i=0;i<14;i++){const x=document.createElement('span');x.className='terbang';x.textContent=em[i%3];x.setAttribute('aria-hidden','true');
+      x.style.cssText='left:'+Math.random()*92+'%;font-size:'+(20+Math.random()*18)+'px;animation-delay:'+Math.random()*.4+'s';
+      document.body.appendChild(x);setTimeout(()=>x.remove(),2200)}
+  });
+})();
+
 // ====== DRAFT TERSIMPAN + PENGHITUNG KARAKTER ======
-const DK='confess_draft',TOPICS=['cerita','tanya','kehilangan','confess'];
+const DK='confess_draft',TOPICS=['cerita','tanya','kehilangan','confess','teman','pacar','jokes','perkuliahan','help'];
+const TLB={cerita:'Cerita',tanya:'Tanya',kehilangan:'Kehilangan',confess:'Confess',teman:'Cari teman',pacar:'Cari pacar',jokes:'Jokes',perkuliahan:'Perkuliahan',help:'Help'};
+const HINT={teman:'Kenalin dirimu, hobi, dan teman seperti apa yang kamu cari…',pacar:'Kenalin dirimu dan tipe yang kamu cari…',jokes:'Lempar jokes terbaikmu…',perkuliahan:'Soal kelas, dosen, tugas, atau skripsi…',help:'Butuh bantuan apa? Jelaskan singkat dan jelas…'};
 let topic='cerita'; // topik default
 const TOPIC_IC={'cerita': '<path d="M4 6c2.6-1 5.2-.8 8 .9 2.8-1.7 5.4-1.9 8-.9v12.4c-2.6-1-5.2-.8-8 .9-2.8-1.7-5.4-1.9-8-.9z"/><path d="M12 6.9v12.4"/>', 'tanya': '<path d="M6 4.5h12a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-5.5L8.5 20v-3.5H6A2.5 2.5 0 0 1 3.5 14V7A2.5 2.5 0 0 1 6 4.5z"/><path d="M9.9 9.3a2.2 2.2 0 1 1 3.4 1.8c-.8.5-1.3.9-1.3 1.7"/><circle cx="12" cy="14.2" r=".5" fill="currentColor"/>', 'kehilangan': '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/><path d="M8.3 10.5h4.4"/>', 'confess': '<path d="M12 20.2s-7.5-4.5-7.5-10.3A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.5c0 5.8-7.5 10.3-7.5 10.3z"/>'};
+Object.assign(TOPIC_IC,{'teman':'<circle cx="8.500" cy="8.500" r="3"/><circle cx="16.500" cy="9.500" r="2.500"/><path d="M3 19c.500-3.500 2.600-5 5.500-5s5 1.500 5.500 5M15 14.500c3 0 5 1.400 5.500 4.500"/>','pacar':'<path d="M9.500 18s-6-3.600-6-8.200A3.300 3.300 0 0 1 9.500 8a3.300 3.300 0 0 1 6 1.800c0 4.600-6 8.200-6 8.200z"/><path d="M15.500 6.200a3 3 0 0 1 5 2.200c0 2.600-2 4.600-3.500 5.800"/>','jokes':'<circle cx="12" cy="12" r="8.500"/><path d="M7.800 13.500c1 2.300 2.500 3.400 4.200 3.400s3.200-1.100 4.200-3.400z"/><path d="M8.500 9.500h1.500M14 9.500h1.500"/>','perkuliahan':'<path d="M2.500 9L12 4.500 21.500 9 12 13.500z"/><path d="M6.500 11v5c3.200 2.600 7.800 2.600 11 0v-5M21.500 9v6"/>','help':'<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3.500"/><path d="M6 6l3.500 3.500M14.500 14.500L18 18M18 6l-3.500 3.500M9.500 14.500L6 18"/>'});
 function setTopic(k){
   if(!TOPICS.includes(k))k='cerita';
   topic=k;$('#tpic').innerHTML=TOPIC_IC[k];
-  document.querySelectorAll('.kh').forEach(e=>e.hidden=k!=='kehilangan');$('#khn').hidden=k!=='kehilangan';$('#tplb').textContent=k.charAt(0).toUpperCase()+k.slice(1);
-  document.querySelectorAll('#ddm button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===k?'true':'false'));
+  document.querySelectorAll('.kh').forEach(e=>e.hidden=k!=='kehilangan');$('#khn').hidden=k!=='kehilangan';$('#tplb').textContent=TLB[k];$('#txt').placeholder=HINT[k]||'Tulis di sini…';
+  document.querySelectorAll('#ddm button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===k||(b.dataset.t==='cari'&&(k==='teman'||k==='pacar'))?'true':'false'));
 }
 function upd(){const n=$('#txt').value.length,c=$('#cnt');c.textContent=n+'/1500';c.classList.toggle('warn',n>=1400)}
 function saveDraft(){try{localStorage.setItem(DK,JSON.stringify({to:$('#to').value,from:$('#from').value,txt:$('#txt').value,topic,loc:$('#loc').value,ctc:$('#ctc').value}))}catch(e){}}
+// tolak Untuk / Dari yang isinya cuma - ! ? . _ (nama seperti "Anne-Marie" tetap boleh)
+const stripT={};
+function lepasStrip(id){
+  const c=$('#'+id).closest('.cell');clearInterval(stripT[id]);c.classList.remove('tolak','redup');
+}
+function cekStrip(id){
+  const i=$('#'+id),v=i.value.trim();
+  if(!/^[-\u2010-\u2015\u2212!?._\s]+$/.test(i.value)||!v){if(v)lepasStrip(id);return false}
+  i.value=''; // dikosongkan supaya teks "Kosongkan jika anonim" kelihatan
+  const c=i.closest('.cell');clearInterval(stripT[id]);c.classList.add('tolak');c.classList.remove('redup');
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    let n=0;stripT[id]=setInterval(()=>{c.classList.toggle('redup');if(++n>=16){clearInterval(stripT[id]);c.classList.remove('redup')}},150);
+  }
+  return true;
+}
 function clearDraft(){try{localStorage.removeItem(DK)}catch(e){}}
 (function(){
   try{const d=JSON.parse(localStorage.getItem(DK)||'null');if(d){$('#to').value=d.to||'';$('#from').value=d.from||'';$('#txt').value=d.txt||'';$('#loc').value=d.loc||'';$('#ctc').value=d.ctc||'';setTopic(d.topic)}}catch(e){}
   upd();
+  ['to','from'].forEach(id=>$('#'+id).addEventListener('input',()=>cekStrip(id)));
   ['#to','#from','#txt','#loc','#ctc'].forEach(s=>$(s).addEventListener('input',()=>{upd();saveDraft()}));
   const ddm=$('#ddm'),ddb=$('#ddb');
   const ddOpen=o=>{ddm.hidden=!o;ddb.setAttribute('aria-expanded',o?'true':'false')};
   ddb.addEventListener('click',e=>{e.stopPropagation();ddOpen(ddm.hidden)});
-  ddm.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{setTopic(b.dataset.t);saveDraft();ddOpen(false)}));
+  ddm.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ddOpen(false);if(b.dataset.t==='cari'){openSheet($('#cari'),$('#cari .opt'));return}setTopic(b.dataset.t);saveDraft()}));
   document.addEventListener('click',e=>{if(!ddm.hidden&&!$('#dd').contains(e.target))ddOpen(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ddm.hidden){ddOpen(false);ddb.focus()}});
 })();
@@ -2940,6 +2992,7 @@ function tickCd(){
 }
 tickCd();
 $('#send').onclick=()=>{
+  if(['to','from'].filter(cekStrip).length){saveDraft();return}
   if(cdLeft()>0){note('Tunggu '+Math.ceil(cdLeft()/1000)+' detik lagi sebelum kirim confess berikutnya.');return}
   if(procImg){note('Tunggu, gambar masih diproses.');return}
   if(!$('#txt').value.trim()){note('Isi pesannya dulu.');return}
@@ -3054,7 +3107,6 @@ function feedPost(c){
   const box=document.createElement('article');box.className='post ft';
   const p=document.createElement('p');p.textContent=c.message||'';
   const tk=TOPICS.includes(String(c.topic||'').toLowerCase())?String(c.topic).toLowerCase():'cerita';
-  const TLB={cerita:'Cerita',tanya:'Tanya',kehilangan:'Kehilangan',confess:'Confess'};
   const fh=document.createElement('div');fh.className='fh';
   const chip=document.createElement('div');chip.className='tpc';
   chip.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+TOPIC_IC[tk]+'</svg>';
@@ -3170,7 +3222,7 @@ async function msReject(a,old){ // ambil status ditolak + alasan dari server
 }
 function mineCard(x){
   const box=document.createElement('article');box.className='post mn';
-  const tk=TOPICS.includes(x.tp)?x.tp:'cerita',TLB={cerita:'Cerita',tanya:'Tanya',kehilangan:'Kehilangan',confess:'Confess'};
+  const tk=TOPICS.includes(x.tp)?x.tp:'cerita';
   const fh=document.createElement('div');fh.className='fh';
   const chip=document.createElement('div');chip.className='tpc';
   chip.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+TOPIC_IC[tk]+'</svg>';chip.appendChild(document.createTextNode(TLB[tk]));
